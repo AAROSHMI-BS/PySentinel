@@ -1,1 +1,3 @@
 2026-12-03 23:27:30 | Folder: D:\PySentinel | Total: 50.00 GB | Used: 27.24 GB | Free: 22.76 GB | Folder Size: 10.6 MB
+2026-12-04 18:24:56 | Folder: D:\PySentinel | Total: 50.00 GB | Used: 27.24 GB | Free: 22.76 GB | Folder Size: 10.6 MB
+2026-12-04 18:52:02 | Free Disk: 45.51% | Folder: D:\PySentinel | Folder Size: 10.6 MB

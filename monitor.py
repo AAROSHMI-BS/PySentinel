@@ -14,7 +14,7 @@ def disk_usage(path):
     return total_gb, used_gb, free_gb
 
 
-# 2. Convert bytes into readable format
+# 2. Convert bytes into human-readable format
 def human_size(num_bytes):
 
     if num_bytes < 1024:
@@ -72,18 +72,22 @@ def largest_files(path, n):
     file_list.sort(reverse=True)
 
     return file_list[:n]
+
+
 # 5. Main program
 def main():
 
     # Ask the user for a folder path
-    path = input("Enter folder path (Press Enter for current folder): ")
+    path = input(
+        "Enter folder path (Press Enter for current folder): "
+    ).strip()
 
     # Use current folder if input is empty
-    if path == "":
+    if not path:
         path = os.getcwd()
 
     # Check whether the folder exists
-    if not os.path.exists(path) or not os.path.isdir(path):
+    if not os.path.isdir(path):
         print("Error: The specified folder does not exist.")
         return
 
@@ -92,19 +96,26 @@ def main():
 
     print("\n========== SYSTEM HEALTH REPORT ==========")
     print("Date and Time:", current_time.strftime("%Y-%m-%d %H:%M:%S"))
+
     # Get disk usage information
     total, used, free = disk_usage(path)
+
+    # Calculate free disk percentage
+    free_percent = (free / total) * 100 if total > 0 else 0
 
     print("\n--- DISK USAGE ---")
     print("Total Storage:", round(total, 2), "GB")
     print("Used Storage:", round(used, 2), "GB")
     print("Free Storage:", round(free, 2), "GB")
+    print("Free Disk Percentage:", round(free_percent, 2), "%")
+
     # Calculate folder size
     total_folder_size = folder_size(path)
 
     print("\n--- FOLDER INFORMATION ---")
     print("Folder Path:", path)
     print("Total Folder Size:", human_size(total_folder_size))
+
     # Find the five largest files
     top_files = largest_files(path, 5)
 
@@ -115,19 +126,27 @@ def main():
             print(human_size(size), "-", filepath)
     else:
         print("No files found.")
-    # Save report summary to log file
+
+    # Save report summary to health_log.txt
     log_entry = (
         f"{current_time.strftime('%Y-%m-%d %H:%M:%S')} | "
+        f"Free Disk: {free_percent:.2f}% | "
         f"Folder: {path} | "
-        f"Total: {total:.2f} GB | "
-        f"Used: {used:.2f} GB | "
-        f"Free: {free:.2f} GB | "
         f"Folder Size: {human_size(total_folder_size)}\n"
     )
 
-    with open("health_log.txt", "a") as log_file:
+    # Store log file in the project directory
+    log_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "health_log.txt"
+    )
+
+    with open(log_path, "a", encoding="utf-8") as log_file:
         log_file.write(log_entry)
 
     print("\nReport saved successfully to health_log.txt")
+
+
+# 6. Execute the main program
 if __name__ == "__main__":
     main()
