@@ -1,7 +1,61 @@
 from checks import DiskSpaceCheck, FolderSizeCheck, LargeFileCheck
 from config import load_config
+import os
+import json
+from datetime import datetime
 
+os.system("")
 
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+RED = "\033[91m"
+RESET = "\033[0m"
+
+def display_result(result):
+    status = result["status"]
+
+    if status == "OK":
+        color = GREEN
+    elif status == "WARN":
+        color = YELLOW
+    else:
+        color = RED
+
+    print(
+        f"{color}[{status}] {result['name']}{RESET}"
+    )
+    print(f"       {result['detail']}")
+    print()
+def save_history(results):
+    history_file = os.path.join(
+        os.path.dirname(__file__),
+        "history.json"
+    )
+
+    # Load existing history
+    if os.path.exists(history_file):
+        with open(history_file, "r") as file:
+            history = json.load(file)
+    else:
+        history = []
+
+    # Create a new run entry
+    new_entry = {
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "results": results
+    }
+
+    # Add the new entry
+    history.append(new_entry)
+
+    # Keep only the latest 50 runs
+    history = history[-50:]
+
+    # Save updated history
+    with open(history_file, "w") as file:
+        json.dump(history, file, indent=4)
+
+    print("Monitoring results saved to history.json")
 def main():
     # Load configuration
     config = load_config()
@@ -39,9 +93,19 @@ def main():
         )
 
     # Run all checks
+    print("\n===================================")
+    print("       PySentinel System Monitor")
+    print("===================================\n")
+
+    results = []
+
     for check in checks:
         result = check.run()
-        print(result)
+        results.append(result)
+        display_result(result)
+
+    save_history(results)
+    print("===================================")
 
 
 if __name__ == "__main__":
