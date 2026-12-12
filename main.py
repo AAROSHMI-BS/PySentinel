@@ -3,6 +3,7 @@ from config import load_config
 import os
 import json
 from datetime import datetime
+import argparse
 
 os.system("")
 
@@ -56,7 +57,64 @@ def save_history(results):
         json.dump(history, file, indent=4)
 
     print("Monitoring results saved to history.json")
+def print_summary():
+    history_file = os.path.join(
+        os.path.dirname(__file__),
+        "history.json"
+    )
+
+    if not os.path.exists(history_file):
+        print("No monitoring history found.")
+        return
+
+    with open(history_file, "r") as file:
+        history = json.load(file)
+
+    if not history:
+        print("No monitoring history available.")
+        return
+
+    failure_counts = {}
+
+    for entry in history:
+        for result in entry["results"]:
+
+            check_name = result["name"]
+
+            if check_name not in failure_counts:
+                failure_counts[check_name] = 0
+
+            if result["status"] == "FAIL":
+                failure_counts[check_name] += 1
+
+    print("\n====================================")
+    print("       PySentinel Failure Summary")
+    print("====================================")
+
+    print(f"\nTotal monitoring runs: {len(history)}\n")
+
+    for name, count in failure_counts.items():
+        print(f"{name}: {count} failures")
+
+    print("\n====================================")
+
 def main():
+    parser = argparse.ArgumentParser(
+        description="PySentinel System Monitor"
+    )
+
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Display monitoring failure summary"
+    )
+
+    args = parser.parse_args()
+
+    if args.summary:
+        print_summary()
+        return
+
     # Load configuration
     config = load_config()
 
