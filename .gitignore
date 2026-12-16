@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .idea/
 history.json
+test_request.py
+test_response_time.py
+test_website_check.py
