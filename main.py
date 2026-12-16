@@ -1,4 +1,4 @@
-from checks import DiskSpaceCheck, FolderSizeCheck, LargeFileCheck
+from checks import DiskSpaceCheck, FolderSizeCheck, LargeFileCheck, WebsiteCheck
 from config import load_config
 import os
 import json
@@ -149,6 +149,14 @@ def main():
                 fail_file_mb=config["fail_file_mb"]
             )
         )
+        # Create website monitoring checks
+        for site in config["sites"]:
+            checks.append(
+                WebsiteCheck(
+                    url=site,
+                    slow_response_ms=config["slow_response_ms"]
+                )
+            )
 
     # Run all checks
     print("\n===================================")

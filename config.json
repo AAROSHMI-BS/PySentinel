@@ -10,5 +10,15 @@
 
     "folders_to_watch": [
         "D:\\PySentinel"
-    ]
+    ],
+    "sites": [
+    "https://example.com",
+    "https://www.google.com",
+    "https://www.github.com",
+    "https://www.python.org",
+    "https://www.wikipedia.org",
+    "https://www.microsoft.com",
+    "https://this-website-does-not-exist-12345.com"
+],
+    "slow_response_ms": 1000
 }
