@@ -4,6 +4,7 @@ import os
 import json
 from datetime import datetime
 import argparse
+import csv
 
 os.system("")
 
@@ -27,6 +28,123 @@ def display_result(result):
     )
     print(f"       {result['detail']}")
     print()
+def save_uptime_results(results):
+
+    csv_file = os.path.join(
+        os.path.dirname(__file__),
+        "uptime.csv"
+    )
+
+    fieldnames = [
+        "timestamp",
+        "url",
+        "status_code",
+        "response_ms",
+        "status"
+    ]
+
+    # Check whether the CSV file already exists
+    file_exists = os.path.exists(csv_file)
+
+    with open(csv_file, "a", newline="") as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fieldnames
+        )
+
+        # Write headings only for a new file
+        if not file_exists:
+            writer.writeheader()
+
+        timestamp = datetime.now().strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+
+        # Save only website monitoring results
+        for result in results:
+
+            if "url" in result:
+
+                writer.writerow({
+                    "timestamp": timestamp,
+                    "url": result["url"],
+                    "status_code": result["status_code"],
+                    "response_ms": result["response_ms"],
+                    "status": result["status"]
+                })
+
+    print("Website monitoring results saved to uptime.csv")
+def print_uptime_report():
+
+    csv_file = os.path.join(
+        os.path.dirname(__file__),
+        "uptime.csv"
+    )
+
+    if not os.path.exists(csv_file):
+        print("No website monitoring history found.")
+        return
+
+    website_data = {}
+
+    with open(csv_file, "r", newline="") as file:
+
+        reader = csv.DictReader(file)
+
+        for row in reader:
+
+            url = row["url"]
+
+            if url not in website_data:
+                website_data[url] = {
+                    "total": 0,
+                    "up": 0,
+                    "response_times": []
+                }
+
+            website_data[url]["total"] += 1
+
+            status_code = row["status_code"]
+
+            if status_code:
+                status_code = int(status_code)
+
+                if 200 <= status_code < 300:
+                    website_data[url]["up"] += 1
+
+            response_time = row["response_ms"]
+
+            if response_time:
+                website_data[url]["response_times"].append(
+                    float(response_time)
+                )
+
+    print("\n==========================================")
+    print("          PySentinel Uptime Report")
+    print("==========================================")
+
+    for url, data in website_data.items():
+
+        total = data["total"]
+        up = data["up"]
+
+        uptime = (up / total) * 100
+
+        response_times = data["response_times"]
+
+        if response_times:
+            average = sum(response_times) / len(response_times)
+            average_text = f"{average:.2f} ms"
+        else:
+            average_text = "N/A"
+
+        print(f"\nWebsite: {url}")
+        print(f"Uptime: {uptime:.2f}%")
+        print(f"Average Response Time: {average_text}")
+        print(f"Total Checks: {total}")
+
+    print("\n==========================================")
 def save_history(results):
     history_file = os.path.join(
         os.path.dirname(__file__),
@@ -109,10 +227,20 @@ def main():
         help="Display monitoring failure summary"
     )
 
+    parser.add_argument(
+        "--uptime-report",
+        action="store_true",
+        help="Display website uptime report"
+    )
+
     args = parser.parse_args()
 
     if args.summary:
         print_summary()
+        return
+
+    if args.uptime_report:
+        print_uptime_report()
         return
 
     # Load configuration
@@ -171,6 +299,8 @@ def main():
         display_result(result)
 
     save_history(results)
+    save_uptime_results(results)
+
     print("===================================")
 
 

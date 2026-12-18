@@ -1,0 +1,15 @@
+timestamp,url,status_code,response_ms,status
+2026-12-18 16:06:02,https://example.com,200,195.79,OK
+2026-12-18 16:06:02,https://www.google.com,200,5418.13,WARN
+2026-12-18 16:06:02,https://www.github.com,200,420.33,OK
+2026-12-18 16:06:02,https://www.python.org,200,166.31,OK
+2026-12-18 16:06:02,https://www.wikipedia.org,403,249.72,FAIL
+2026-12-18 16:06:02,https://www.microsoft.com,200,232.32,OK
+2026-12-18 16:06:02,https://this-website-does-not-exist-12345.com,,,FAIL
+2026-12-18 16:11:25,https://example.com,200,145.76,OK
+2026-12-18 16:11:25,https://www.google.com,200,419.38,OK
+2026-12-18 16:11:25,https://www.github.com,200,361.56,OK
+2026-12-18 16:11:25,https://www.python.org,200,280.78,OK
+2026-12-18 16:11:25,https://www.wikipedia.org,403,225.74,FAIL
+2026-12-18 16:11:25,https://www.microsoft.com,200,260.35,OK
+2026-12-18 16:11:25,https://this-website-does-not-exist-12345.com,,,FAIL

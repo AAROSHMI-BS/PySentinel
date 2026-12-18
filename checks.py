@@ -123,66 +123,77 @@ class LargeFileCheck(Check):
 
 class WebsiteCheck(Check):
 
-        def __init__(self, url, slow_response_ms):
-            super().__init__("Website Check")
-            self.url = url
-            self.slow_response_ms = slow_response_ms
+    def __init__(self, url, slow_response_ms):
+        super().__init__("Website Check")
+        self.url = url
+        self.slow_response_ms = slow_response_ms
 
-        def run(self):
+    def run(self):
 
-            try:
-                start_time = time.perf_counter()
+        try:
+            start_time = time.perf_counter()
 
-                response = requests.get(self.url, timeout=5)
+            response = requests.get(self.url, timeout=5)
 
-                end_time = time.perf_counter()
+            end_time = time.perf_counter()
 
-                response_time = (end_time - start_time) * 1000
+            response_time = (end_time - start_time) * 1000
 
-                status_code = response.status_code
+            status_code = response.status_code
 
-                if not 200 <= status_code < 300:
-                    status = "FAIL"
+            if not 200 <= status_code < 300:
+                status = "FAIL"
 
-                elif response_time > self.slow_response_ms:
-                    status = "WARN"
+            elif response_time > self.slow_response_ms:
+                status = "WARN"
 
-                else:
-                    status = "OK"
+            else:
+                status = "OK"
 
-                detail = (
-                    f"{self.url} | "
-                    f"HTTP {status_code} | "
-                    f"{response_time:.2f} ms"
-                )
+            detail = (
+                f"{self.url} | "
+                f"HTTP {status_code} | "
+                f"{response_time:.2f} ms"
+            )
 
-                return {
-                    "name": self.name,
-                    "status": status,
-                    "detail": detail
-                }
+            return {
+                "name": self.name,
+                "url": self.url,
+                "status_code": status_code,
+                "response_ms": round(response_time, 2),
+                "status": status,
+                "detail": detail
+            }
 
-            except requests.exceptions.Timeout:
-                return {
-                    "name": self.name,
-                    "status": "FAIL",
-                    "detail": f"{self.url} | Request timed out"
-                }
+        except requests.exceptions.Timeout:
+            return {
+                "name": self.name,
+                "url": self.url,
+                "status_code": None,
+                "response_ms": None,
+                "status": "FAIL",
+                "detail": f"{self.url} | Request timed out"
+            }
 
-            except requests.exceptions.ConnectionError:
-                return {
-                    "name": self.name,
-                    "status": "FAIL",
-                    "detail": f"{self.url} | Connection failed"
-                }
+        except requests.exceptions.ConnectionError:
+            return {
+                "name": self.name,
+                "url": self.url,
+                "status_code": None,
+                "response_ms": None,
+                "status": "FAIL",
+                "detail": f"{self.url} | Connection failed"
+            }
 
-            except requests.exceptions.RequestException as error:
-                return {
-                    "name": self.name,
-                    "status": "FAIL",
-                    "detail": f"{self.url} | Request error: {error}"
-                }
-
+        except requests.exceptions.RequestException as error:
+            return {
+                "name": self.name,
+                "url": self.url,
+                "status_code": None,
+                "response_ms": None,
+                "status": "FAIL",
+                "detail": f"{self.url} | Request error: {error}"
+            }
 
 # Testing
 if __name__ == "__main__":
