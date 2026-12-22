@@ -5,6 +5,7 @@ import json
 from datetime import datetime
 import argparse
 import csv
+import time
 
 os.system("")
 
@@ -215,44 +216,12 @@ def print_summary():
         print(f"{name}: {count} failures")
 
     print("\n====================================")
+def create_checks(config):
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="PySentinel System Monitor"
-    )
-
-    parser.add_argument(
-        "--summary",
-        action="store_true",
-        help="Display monitoring failure summary"
-    )
-
-    parser.add_argument(
-        "--uptime-report",
-        action="store_true",
-        help="Display website uptime report"
-    )
-
-    args = parser.parse_args()
-
-    if args.summary:
-        print_summary()
-        return
-
-    if args.uptime_report:
-        print_uptime_report()
-        return
-
-    # Load configuration
-    config = load_config()
-
-    # Get folders to monitor
-    folders = config["folders_to_watch"]
-
-    # Create monitoring checks
     checks = []
 
-    for folder in folders:
+    # Create system monitoring checks
+    for folder in config["folders_to_watch"]:
 
         checks.append(
             DiskSpaceCheck(
@@ -277,16 +246,22 @@ def main():
                 fail_file_mb=config["fail_file_mb"]
             )
         )
-        # Create website monitoring checks
-        for site in config["sites"]:
-            checks.append(
-                WebsiteCheck(
-                    url=site,
-                    slow_response_ms=config["slow_response_ms"]
-                )
-            )
 
-    # Run all checks
+    # Create website monitoring checks
+    for site in config["sites"]:
+
+        checks.append(
+            WebsiteCheck(
+                url=site,
+                slow_response_ms=config["slow_response_ms"]
+            )
+        )
+
+    return checks
+def run_monitoring_round(config):
+
+    checks = create_checks(config)
+
     print("\n===================================")
     print("       PySentinel System Monitor")
     print("===================================\n")
@@ -294,8 +269,11 @@ def main():
     results = []
 
     for check in checks:
+
         result = check.run()
+
         results.append(result)
+
         display_result(result)
 
     save_history(results)
@@ -303,6 +281,156 @@ def main():
 
     print("===================================")
 
+    return results
+def log_alert(message):
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    with open("alerts.log", "a", encoding="utf-8") as file:
+        file.write(f"[{timestamp}] {message}\n")
+def check_alerts(results, failure_counts, alerted_checks):
+
+    for result in results:
+
+        # Give each website its own identity
+        check_id = result.get("url", result["name"])
+
+        check_name = result.get("url", result["name"])
+
+        status = result["status"]
+
+        if status == "FAIL":
+
+            failure_counts[check_id] = (
+                failure_counts.get(check_id, 0) + 1
+            )
+
+            if failure_counts[check_id] >= 2:
+
+                if check_id not in alerted_checks:
+
+                    print(
+                        f"\n🚨 ALERT: {check_name} "
+                        f"failed twice consecutively!"
+                    )
+                    log_alert(
+                        f"ALERT: {check_name} failed twice consecutively!"
+                    )
+
+                    alerted_checks.add(check_id)
+
+        elif status == "OK":
+
+            if check_id in alerted_checks:
+
+                print(
+                    f"\n✅ RECOVERED: {check_name} "
+                    f"is working again!"
+                )
+                log_alert(
+                    f"RECOVERED: {check_name} is working again!"
+                )
+
+                alerted_checks.remove(check_id)
+
+            failure_counts[check_id] = 0
+
+        else:
+
+            # WARN breaks a consecutive FAIL sequence,
+            # but does not count as full recovery.
+            failure_counts[check_id] = 0
+def watch_mode(config, interval):
+
+    print("\n===================================")
+    print("       PySentinel Watch Mode")
+    print("===================================")
+
+    print(f"Monitoring interval: {interval} seconds")
+    print("Press CTRL + C to stop monitoring.")
+
+    failure_counts = {}
+    alerted_checks = set()
+
+    try:
+
+        while True:
+
+            print("\nStarting a new monitoring round...")
+
+            results = run_monitoring_round(config)
+
+            check_alerts(
+                results,
+                failure_counts,
+                alerted_checks
+            )
+
+            print(f"\nNext monitoring round in {interval} seconds...")
+
+            time.sleep(interval)
+
+    except KeyboardInterrupt:
+
+        print("\n\nPySentinel monitoring stopped.")
+        print("Thank you for using PySentinel!")
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="PySentinel System Monitor"
+    )
+
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Display monitoring failure summary"
+    )
+
+    parser.add_argument(
+        "--uptime-report",
+        action="store_true",
+        help="Display website uptime report"
+    )
+    parser.add_argument(
+        "command",
+        nargs="?",
+        choices=["watch"],
+        help="Run continuous monitoring"
+    )
+
+    parser.add_argument(
+        "--every",
+        type=int,
+        default=60,
+        help="Monitoring interval in seconds"
+    )
+
+    args = parser.parse_args()
+
+    if args.summary:
+        print_summary()
+        return
+
+    if args.uptime_report:
+        print_uptime_report()
+        return
+
+    # Week 4: Watch mode
+    if args.command == "watch":
+
+        if args.every < 1:
+            parser.error("--every must be at least 1 second")
+
+        config = load_config()
+
+        watch_mode(config, args.every)
+
+        return
+
+    # Normal one-time monitoring
+    config = load_config()
+
+    run_monitoring_round(config)
 
 if __name__ == "__main__":
     main()
