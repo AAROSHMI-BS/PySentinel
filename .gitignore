@@ -6,3 +6,6 @@ history.json
 test_request.py
 test_response_time.py
 test_website_check.py
+alerts.log
+.pytest_cache/
+status.html

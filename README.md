@@ -2,11 +2,11 @@
 
 PySentinel is a Python-based monitoring tool developed to monitor system health and website availability. It checks disk space, folder sizes, large files, and website uptime using configurable thresholds.
 
-The application records monitoring history, handles website connection errors, and generates reports to help track system health and website performance.
+The application records monitoring history, detects website connection errors, generates uptime reports, and provides scheduled monitoring with alerts and an HTML status dashboard.
 
 ## Features
 
-### System Health Monitoring
+### 1. System Health Monitoring
 - Disk space monitoring
 - Folder size monitoring
 - Large file detection
@@ -14,12 +14,12 @@ The application records monitoring history, handles website connection errors, a
 - OK, WARN, and FAIL status indicators
 - Coloured terminal output
 
-### Monitoring History
+### 2. Monitoring History
 - Monitoring history stored in JSON
 - Retains the latest 50 monitoring runs
 - Failure summary report
 
-### Website Uptime Monitoring
+### 3. Website Uptime Monitoring
 - Checks website availability using Python Requests
 - Measures website response time
 - Identifies slow websites
@@ -27,6 +27,29 @@ The application records monitoring history, handles website connection errors, a
 - Records website results in a CSV file
 - Generates uptime percentage reports
 - Calculates average response time for each website
+
+### 4. Scheduled Monitoring and Alerts
+- Runs monitoring checks continuously at configurable intervals
+- Supports graceful termination using CTRL + C
+- Tracks consecutive failures for each monitoring check
+- Generates an alert after two consecutive failures
+- Displays recovery notifications when a failed check returns to OK
+- Records alerts and recovery messages in `alerts.log`
+
+### 5. HTML Status Dashboard
+- Automatically generates an HTML status page after each monitoring round
+- Displays monitoring results in a structured table
+- Uses different colours for OK, WARN, and FAIL statuses
+- Displays the last-checked timestamp
+- Automatically refreshes to show updated results
+- Opens the dashboard in the default web browser
+
+### 6. Automated Testing
+- Uses pytest for automated testing
+- Tests disk-space and folder-size threshold logic
+- Tests consecutive failure alert behaviour
+- Tests uptime report calculations
+- Tests website connection failures using mocked network requests
 
 ## Project Structure
 
@@ -38,20 +61,28 @@ PySentinel/
 ├── config.json
 ├── main.py
 ├── monitor.py
+├── test_checks.py
 ├── health_log.txt
 ├── uptime.csv
 ├── requirements.txt
 └── README.md
 ```
 
-*Note: `history.json` is generated locally to store monitoring history and is excluded from Git tracking.*
+Additional files generated during execution:
+
+- `history.json` – Stores monitoring history locally.
+- `alerts.log` – Stores alert and recovery messages.
+- `status.html` – Generated HTML monitoring dashboard.
+
+Note: Local monitoring history and runtime files are excluded from Git tracking where appropriate.
 
 ## Requirements
 
 - Python 3
 - Requests
+- pytest
 
-Install the required package:
+Install the required packages:
 
 ```bash
 pip install -r requirements.txt
@@ -85,16 +116,23 @@ python main.py
 
 This runs system health checks and website availability checks together.
 
-## Configuration
+## Scheduled Monitoring
 
-Modify `config.json` to customise:
+Start continuous monitoring with a 60-second interval:
 
-- Disk space thresholds
-- Folder size limits
-- Large file thresholds
-- Folders to monitor
-- Websites to check
-- Slow website response-time threshold
+```bash
+python main.py watch --every 60
+```
+
+The application repeatedly executes monitoring checks and updates the HTML dashboard.
+
+Press `CTRL + C` to stop monitoring safely.
+
+You can customise the interval:
+
+```bash
+python main.py watch --every 10
+```
 
 ## View Failure Summary
 
@@ -112,22 +150,67 @@ python main.py --uptime-report
 
 Displays the uptime percentage, average response time, and total number of checks for each monitored website using the recorded CSV data.
 
+## Configuration
+
+Modify `config.json` to customise the monitoring settings.
+
+| Configuration | Description |
+|---|---|
+| `min_free_percent` | Minimum free disk space percentage before a warning |
+| `fail_free_percent` | Free disk space percentage that triggers failure |
+| `max_folder_mb` | Folder size threshold for warnings |
+| `fail_folder_mb` | Folder size threshold for failures |
+| `max_file_mb` | Large file size threshold for warnings |
+| `fail_file_mb` | Large file size threshold for failures |
+| `folders_to_watch` | List of folders to monitor |
+| `sites` | List of websites to check |
+| `slow_response_ms` | Response-time threshold for slow websites |
+
+## Running Automated Tests
+
+Run the test suite using:
+
+```bash
+pytest -v
+```
+
+The tests verify:
+
+- Disk-space threshold behaviour
+- Folder-size threshold behaviour
+- Consecutive failure alerts and recovery
+- Website uptime calculations
+- Website connection failure handling using mocked network requests
+
+The website failure test uses mocking to avoid making actual internet requests.
+
 ## Technologies Used
 
 - Python
 - Object-Oriented Programming
 - Requests
+- pytest
+- unittest.mock
 - JSON
 - CSV
+- HTML and CSS
 - OS and file system modules
 - Command-line arguments
+## Screenshots
 
+### Terminal – Scheduled Monitoring and Alerts
+
+![PySentinel Watch Mode](screenshots/watch-mode.png)
+
+### HTML Status Dashboard
+
+![PySentinel Status Dashboard](screenshots/status-dashboard.png)
 ## Internship
 
 Developed as part of the SkillMe Remote Python Internship Program.
 
 ## Author
 
-AAROSHMI B S
+**AAROSHMI B S**
 
 GitHub: https://github.com/AAROSHMI-BS
